@@ -81,16 +81,18 @@ async def routine(server_id: int, hostname: str, port: int):
                 for player in current_players:
                     set_player_name(player.uuid, player.name)
                     if player.uuid not in players:
+                        logging.info("%s - %s joined the game", hostname, player.uuid)
                         joined.add(player.uuid)
                 current_players_id = {player.uuid for player in current_players}
                 for player in players:
                     if player not in current_players_id:
+                        logging.info("%s - %s left the game", hostname, player)
                         left.add(player)
                 players = current_players_id
             else:
                 left = players
                 players = set()
-        except (socket.gaierror, ConnectionRefusedError, TimeoutError, BrokenPipeError):
+        except (socket.gaierror, ConnectionRefusedError, TimeoutError, BrokenPipeError, OSError, ConnectionResetError, asyncio.exceptions.TimeoutError):
             left = players
             players = set()
         c = db.cursor()
